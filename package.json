@@ -1,0 +1,18 @@
+{
+  "name": "studymatch",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "migrate": "node scripts/migration-db.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "next": "^16.4.6",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "serverless-mysql": "^2.1.0"
+  }
+}
