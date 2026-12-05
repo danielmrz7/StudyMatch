@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { createGroupAction } from "@/app/actions/groupActions";
+import Form from "@/app/components/Form";
 
 export const metadata = { title: "Novo grupo - StudyMatch" };
 
@@ -18,7 +19,7 @@ export default async function NewGroupPage({ searchParams }) {
       <p className="muted">Preencha as informações para que outros estudantes encontrem seu grupo.</p>
       {params?.error && <div className="error">{params.error}</div>}
       <div className="card">
-        <form action={createGroupAction}>
+        <Form action={createGroupAction}>
           <label>Nome do grupo *
             <input name="name" required />
           </label>
@@ -51,7 +52,7 @@ export default async function NewGroupPage({ searchParams }) {
           </label>
           {disciplines.length === 0 && <p className="error">Nenhuma disciplina cadastrada. Peça ao administrador para cadastrar disciplinas.</p>}
           <button className="btn" type="submit">Criar grupo</button>
-        </form>
+        </Form>
       </div>
     </div>
   );

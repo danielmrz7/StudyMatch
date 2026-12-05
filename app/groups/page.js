@@ -2,6 +2,7 @@ import Link from "next/link";
 import { query } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { requestJoinAction } from "@/app/actions/groupActions";
+import Form from "@/app/components/Form";
 
 export const metadata = { title: "Grupos - StudyMatch" };
 
@@ -62,7 +63,7 @@ export default async function GroupsPage({ searchParams }) {
       </div>
 
       <div className="card">
-        <form method="get" className="row" style={{ alignItems: "end" }}>
+        <Form method="get" className="row" style={{ alignItems: "end" }}>
           <label style={{ flex: 1, minWidth: 220 }}>Buscar
             <input name="q" defaultValue={q} placeholder="Nome ou descrição" />
           </label>
@@ -74,7 +75,7 @@ export default async function GroupsPage({ searchParams }) {
           </label>
           <button className="btn" type="submit">Filtrar</button>
           <Link className="btn secondary" href="/groups">Limpar</Link>
-        </form>
+        </Form>
       </div>
 
       <div className="grid">
@@ -91,10 +92,10 @@ export default async function GroupsPage({ searchParams }) {
               <div className="row" style={{ marginTop: 10 }}>
                 <Link className="btn secondary small" href={`/groups/${g.id}`}>Ver detalhes</Link>
                 {user && !status && !full && (
-                  <form action={requestJoinAction}>
+                  <Form action={requestJoinAction}>
                     <input type="hidden" name="group_id" value={g.id} />
                     <button className="btn small" type="submit">Solicitar participação</button>
-                  </form>
+                  </Form>
                 )}
                 {user && !status && full && <span className="badge bad">Lotado</span>}
                 {status === "PENDENTE" && <span className="badge warn">Solicitação pendente</span>}

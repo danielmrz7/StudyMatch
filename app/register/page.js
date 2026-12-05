@@ -2,6 +2,7 @@ import Link from "next/link";
 import { registerAction } from "@/app/actions/authActions";
 import { getCurrentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import Form from "@/app/components/Form";
 
 export const metadata = { title: "Cadastro - StudyMatch" };
 
@@ -17,7 +18,7 @@ export default async function RegisterPage({ searchParams }) {
       <p className="muted">Cadastre-se para participar dos grupos de estudo.</p>
       {error && <div className="error">{error}</div>}
       <div className="card">
-        <form action={registerAction}>
+        <Form action={registerAction}>
           <label>Nome *
             <input name="name" required placeholder="Seu nome completo" />
           </label>
@@ -40,7 +41,7 @@ export default async function RegisterPage({ searchParams }) {
             <textarea name="bio" placeholder="Conte um pouco sobre você e seus objetivos de estudo." />
           </label>
           <button className="btn" type="submit">Criar conta</button>
-        </form>
+        </Form>
       </div>
       <p className="muted">Já tem conta? <Link href="/login">Entrar</Link></p>
     </div>

@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { createDisciplineAction, updateDisciplineAction, deleteDisciplineAction } from "@/app/actions/adminActions";
+import Form from "@/app/components/Form";
 
 export const metadata = { title: "Disciplinas - Admin - StudyMatch" };
 
@@ -18,7 +19,7 @@ export default async function AdminDisciplinesPage({ searchParams }) {
 
       <div className="card">
         <h3>Nova disciplina</h3>
-        <form action={createDisciplineAction}>
+        <Form action={createDisciplineAction}>
           <div className="row">
             <label style={{ flex: 2 }}>Nome *
               <input name="name" required />
@@ -34,7 +35,7 @@ export default async function AdminDisciplinesPage({ searchParams }) {
             <textarea name="description" />
           </label>
           <button className="btn" type="submit">Cadastrar</button>
-        </form>
+        </Form>
       </div>
 
       <div className="card">
@@ -47,10 +48,10 @@ export default async function AdminDisciplinesPage({ searchParams }) {
               {disciplines.map((d) => (
                 <tr key={d.id}>
                   <td>
-                    <form action={updateDisciplineAction} id={`upd-${d.id}`}>
+                    <Form action={updateDisciplineAction} id={`upd-${d.id}`}>
                       <input type="hidden" name="id" value={d.id} />
                       <input name="name" defaultValue={d.name} required />
-                    </form>
+                    </Form>
                   </td>
                   <td><input name="code" form={`upd-${d.id}`} defaultValue={d.code} required /></td>
                   <td><input name="course" form={`upd-${d.id}`} defaultValue={d.course || ""} /></td>
@@ -58,10 +59,10 @@ export default async function AdminDisciplinesPage({ searchParams }) {
                   <td>
                     <div className="row">
                       <button className="btn small" type="submit" form={`upd-${d.id}`}>Salvar</button>
-                      <form action={deleteDisciplineAction}>
+                      <Form action={deleteDisciplineAction}>
                         <input type="hidden" name="id" value={d.id} />
                         <button className="btn danger small" type="submit">Excluir</button>
-                      </form>
+                      </Form>
                     </div>
                   </td>
                 </tr>

@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
@@ -48,38 +48,38 @@ export default async function DashboardPage() {
       <div className="row" style={{ justifyContent: "space-between" }}>
         <div>
           <h1>Meu painel</h1>
-          <p className="muted">Bem-vindo(a), {user.name}. Acompanhe seus grupos e solicitaÃ§Ãµes.</p>
+          <p className="muted">Bem-vindo(a), {user.name}. Acompanhe seus grupos e solicitações.</p>
         </div>
         <Link className="btn secondary" href="/dashboard/profile">Editar perfil</Link>
       </div>
 
       <div className="grid">
         <div className="card"><h3>{myGroups.length}</h3><p className="muted">Grupos que participo</p></div>
-        <div className="card"><h3>{myRequests.filter(r=>r.status==='PENDENTE').length}</h3><p className="muted">SolicitaÃ§Ãµes pendentes</p></div>
-        <div className="card"><h3>{upcoming.length}</h3><p className="muted">PrÃ³ximos encontros</p></div>
+        <div className="card"><h3>{myRequests.filter(r=>r.status==='PENDENTE').length}</h3><p className="muted">Solicitações pendentes</p></div>
+        <div className="card"><h3>{upcoming.length}</h3><p className="muted">Próximos encontros</p></div>
       </div>
 
       <div className="split">
         <div className="card">
           <h3>Meus grupos</h3>
-          {myGroups.length === 0 && <p className="muted">VocÃª ainda nÃ£o participa de grupos. <Link href="/groups">Explorar grupos</Link></p>}
+          {myGroups.length === 0 && <p className="muted">Você ainda não participa de grupos. <Link href="/groups">Explorar grupos</Link></p>}
           <ul>
             {myGroups.map((g) => (
               <li key={g.id} style={{ marginBottom: 8 }}>
                 <Link href={`/groups/${g.id}`}>{g.name}</Link>
-                <span className="muted"> â€” {g.discipline_name} ({g.modality})</span>
+                <span className="muted"> — {g.discipline_name} ({g.modality})</span>
               </li>
             ))}
           </ul>
         </div>
 
         <div className="card">
-          <h3>Minhas solicitaÃ§Ãµes</h3>
-          {myRequests.length === 0 && <p className="muted">Nenhuma solicitaÃ§Ã£o.</p>}
+          <h3>Minhas solicitações</h3>
+          {myRequests.length === 0 && <p className="muted">Nenhuma solicitação.</p>}
           <ul>
             {myRequests.map((r) => (
               <li key={r.id} style={{ marginBottom: 8 }}>
-                {r.group_name} â€” {r.status === 'PENDENTE' && <span className="badge warn">Pendente</span>}
+                {r.group_name} — {r.status === 'PENDENTE' && <span className="badge warn">Pendente</span>}
                 {r.status === 'APROVADA' && <span className="badge ok">Aprovada</span>}
                 {r.status === 'REJEITADA' && <span className="badge bad">Rejeitada</span>}
                 <div className="meta">{formatDateTime(r.requested_at)}</div>
@@ -90,7 +90,7 @@ export default async function DashboardPage() {
       </div>
 
       <div className="card">
-        <h3>PrÃ³ximos encontros</h3>
+        <h3>Próximos encontros</h3>
         {upcoming.length === 0 && <p className="muted">Nenhum encontro agendado nos seus grupos.</p>}
         <div className="table-wrap">
           <table>

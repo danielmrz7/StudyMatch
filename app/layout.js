@@ -2,6 +2,7 @@ import "./globals.css";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { logoutAction } from "@/app/actions/authActions";
+import Form from "@/app/components/Form";
 
 export const metadata = {
   title: "StudyMatch",
@@ -26,9 +27,9 @@ export default async function RootLayout({ children }) {
               {user && (
                 <>
                   <span className="muted">Olá, {user.name.split(" ")[0]}</span>
-                  <form action={logoutAction}>
+                  <Form action={logoutAction}>
                     <button className="btn secondary small" type="submit">Sair</button>
-                  </form>
+                  </Form>
                 </>
               )}
             </nav>

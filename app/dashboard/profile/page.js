@@ -1,6 +1,7 @@
-﻿import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { updateProfileAction } from "@/app/actions/authActions";
+import Form from "@/app/components/Form";
 
 export const metadata = { title: "Meu perfil - StudyMatch" };
 
@@ -21,7 +22,7 @@ export default async function ProfilePage({ searchParams }) {
       {sp?.ok && <div className="success">{sp.ok}</div>}
       {sp?.error && <div className="error">{sp.error}</div>}
       <div className="card">
-        <form action={updateProfileAction}>
+        <Form action={updateProfileAction}>
           <label>Nome *
             <input name="name" defaultValue={p.name || ""} required />
           </label>
@@ -41,7 +42,7 @@ export default async function ProfilePage({ searchParams }) {
             <textarea name="bio" defaultValue={p.bio || ""} />
           </label>
           <button className="btn" type="submit">Salvar alterações</button>
-        </form>
+        </Form>
       </div>
     </div>
   );

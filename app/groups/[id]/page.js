@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { requestJoinAction } from "@/app/actions/groupActions";
 import { createPostAction, deletePostAction, createCommentAction, deleteCommentAction, createMaterialAction, deleteMaterialAction, createSessionAction, deleteSessionAction } from "@/app/actions/contentActions";
 import { formatDateTime } from "@/lib/format";
+import Form from "@/app/components/Form";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
@@ -116,11 +117,11 @@ export default async function GroupDetailPage({ params, searchParams }) {
           <h3>Participação</h3>
           {!user && <p className="muted">Faça <Link href="/login">login</Link> para solicitar participação.</p>}
           {user && !isMember && !myRequest && !full && (
-            <form action={requestJoinAction}>
+            <Form action={requestJoinAction}>
               <input type="hidden" name="group_id" value={group.id} />
               <p className="muted">Este grupo é público. Para acessar a área interna, solicite participação.</p>
               <button className="btn" type="submit">Solicitar participação</button>
-            </form>
+            </Form>
           )}
           {user && !isMember && !myRequest && full && <p className="error">Este grupo atingiu a capacidade máxima.</p>}
           {user && myRequest === "PENDENTE" && <p className="badge warn">Solicitação pendente</p>}
@@ -140,13 +141,13 @@ export default async function GroupDetailPage({ params, searchParams }) {
         <>
           <div className="card" id="discussoes">
             <h2 className="section-title">Discussões</h2>
-            <form action={createPostAction} style={{ marginBottom: 16 }}>
+            <Form action={createPostAction} style={{ marginBottom: 16 }}>
               <input type="hidden" name="group_id" value={group.id} />
               <label>Nova publicação
                 <textarea name="content" placeholder="Compartilhe uma dúvida, dica ou aviso..." required />
               </label>
               <button className="btn" type="submit">Publicar</button>
-            </form>
+            </Form>
 
             <div className="stack">
               {posts.length === 0 && <p className="muted">Nenhuma publicação ainda.</p>}
@@ -155,11 +156,11 @@ export default async function GroupDetailPage({ params, searchParams }) {
                   <p><strong>{p.author_name}</strong> <span className="meta">• {formatDateTime(p.created_at)}</span></p>
                   <p style={{ whiteSpace: "pre-wrap" }}>{p.content}</p>
                   {(user.id === p.user_id || user.role === "ADMIN") && (
-                    <form action={deletePostAction}>
+                    <Form action={deletePostAction}>
                       <input type="hidden" name="group_id" value={group.id} />
                       <input type="hidden" name="post_id" value={p.id} />
                       <button className="btn danger small" type="submit">Excluir publicação</button>
-                    </form>
+                    </Form>
                   )}
 
                   <div style={{ marginTop: 12, paddingLeft: 12, borderLeft: "3px solid #e5e7eb" }}>
@@ -169,22 +170,22 @@ export default async function GroupDetailPage({ params, searchParams }) {
                         <p style={{ marginBottom: 4 }}><strong>{c.author_name}</strong> <span className="meta">• {formatDateTime(c.created_at)}</span></p>
                         <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{c.content}</p>
                         {(user.id === c.user_id || user.role === "ADMIN") && (
-                          <form action={deleteCommentAction} style={{ marginTop: 4 }}>
+                          <Form action={deleteCommentAction} style={{ marginTop: 4 }}>
                             <input type="hidden" name="group_id" value={group.id} />
                             <input type="hidden" name="comment_id" value={c.id} />
                             <button className="btn danger small" type="submit">Excluir</button>
-                          </form>
+                          </Form>
                         )}
                       </div>
                     ))}
-                    <form action={createCommentAction} style={{ marginTop: 8 }}>
+                    <Form action={createCommentAction} style={{ marginTop: 8 }}>
                       <input type="hidden" name="group_id" value={group.id} />
                       <input type="hidden" name="post_id" value={p.id} />
                       <label>Comentar
                         <input name="content" placeholder="Escreva um comentário..." required />
                       </label>
                       <button className="btn secondary small" type="submit">Comentar</button>
-                    </form>
+                    </Form>
                   </div>
                 </div>
               ))}
@@ -193,7 +194,7 @@ export default async function GroupDetailPage({ params, searchParams }) {
 
           <div className="card" id="materiais">
             <h2 className="section-title">Materiais compartilhados</h2>
-            <form action={createMaterialAction} style={{ marginBottom: 16 }}>
+            <Form action={createMaterialAction} style={{ marginBottom: 16 }}>
               <input type="hidden" name="group_id" value={group.id} />
               <label>Título *
                 <input name="title" required />
@@ -205,7 +206,7 @@ export default async function GroupDetailPage({ params, searchParams }) {
                 <input name="description" />
               </label>
               <button className="btn" type="submit">Compartilhar material</button>
-            </form>
+            </Form>
             <div className="stack">
               {materials.length === 0 && <p className="muted">Nenhum material compartilhado.</p>}
               {materials.map((m) => (
@@ -215,11 +216,11 @@ export default async function GroupDetailPage({ params, searchParams }) {
                     <div className="meta">{m.description} — por {m.author_name}</div>
                   </div>
                   {(user.id === m.user_id || user.role === "ADMIN") && (
-                    <form action={deleteMaterialAction}>
+                    <Form action={deleteMaterialAction}>
                       <input type="hidden" name="group_id" value={group.id} />
                       <input type="hidden" name="material_id" value={m.id} />
                       <button className="btn danger small" type="submit">Remover</button>
-                    </form>
+                    </Form>
                   )}
                 </div>
               ))}
@@ -228,7 +229,7 @@ export default async function GroupDetailPage({ params, searchParams }) {
 
           <div className="card" id="encontros">
             <h2 className="section-title">Encontros</h2>
-            <form action={createSessionAction} style={{ marginBottom: 16 }}>
+            <Form action={createSessionAction} style={{ marginBottom: 16 }}>
               <input type="hidden" name="group_id" value={group.id} />
               <label>Título *
                 <input name="title" required />
@@ -254,7 +255,7 @@ export default async function GroupDetailPage({ params, searchParams }) {
                 <input name="location" />
               </label>
               <button className="btn" type="submit">Agendar encontro</button>
-            </form>
+            </Form>
             <div className="stack">
               {sessions.length === 0 && <p className="muted">Nenhum encontro agendado.</p>}
               {sessions.map((s) => (
@@ -264,11 +265,11 @@ export default async function GroupDetailPage({ params, searchParams }) {
                   {s.description && <p>{s.description}</p>}
                   <p className="meta">Criado por {s.creator_name}</p>
                   {(user.id === s.created_by || user.role === "ADMIN") && (
-                    <form action={deleteSessionAction}>
+                    <Form action={deleteSessionAction}>
                       <input type="hidden" name="group_id" value={group.id} />
                       <input type="hidden" name="session_id" value={s.id} />
                       <button className="btn danger small" type="submit">Remover</button>
-                    </form>
+                    </Form>
                   )}
                 </div>
               ))}

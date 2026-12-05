@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { deleteGroupAction } from "@/app/actions/adminActions";
+import Form from "@/app/components/Form";
 
 export const metadata = { title: "Grupos - Admin - StudyMatch" };
 
@@ -37,10 +38,10 @@ export default async function AdminGroupsPage({ searchParams }) {
                   <td>{g.modality}</td>
                   <td>{g.member_count}/{g.max_members}</td>
                   <td>
-                    <form action={deleteGroupAction}>
+                    <Form action={deleteGroupAction}>
                       <input type="hidden" name="id" value={g.id} />
                       <button className="btn danger small" type="submit">Excluir</button>
-                    </form>
+                    </Form>
                   </td>
                 </tr>
               ))}

@@ -41,3 +41,9 @@ th { background: #f9fafb; }
 .meta { font-size: 0.9rem; color: #6b7280; }
 .split { display: grid; grid-template-columns: 1fr; gap: 20px; }
 @media (min-width: 900px) { .split { grid-template-columns: 2fr 1fr; } }
+
+/* Enquanto uma Server Action está em andamento, mostra o cursor de carregamento. */
+html.is-loading,
+html.is-loading * { cursor: progress !important; }
+html.is-loading form { pointer-events: none; }
+html.is-loading button { opacity: 0.7; }

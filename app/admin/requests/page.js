@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { decideRequestAction } from "@/app/actions/groupActions";
+import Form from "@/app/components/Form";
 
 export const metadata = { title: "Solicitações - Admin - StudyMatch" };
 
@@ -46,16 +47,16 @@ export default async function AdminRequestsPage({ searchParams }) {
                   <td>
                     {r.status === "PENDENTE" ? (
                       <div className="row">
-                        <form action={decideRequestAction}>
+                        <Form action={decideRequestAction}>
                           <input type="hidden" name="request_id" value={r.id} />
                           <input type="hidden" name="decision" value="APROVADA" />
                           <button className="btn small" type="submit">Aprovar</button>
-                        </form>
-                        <form action={decideRequestAction}>
+                        </Form>
+                        <Form action={decideRequestAction}>
                           <input type="hidden" name="request_id" value={r.id} />
                           <input type="hidden" name="decision" value="REJEITADA" />
                           <button className="btn danger small" type="submit">Rejeitar</button>
-                        </form>
+                        </Form>
                       </div>
                     ) : <span className="muted">—</span>}
                   </td>
