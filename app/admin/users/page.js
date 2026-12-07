@@ -1,4 +1,4 @@
-﻿import { requireAdmin } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { deleteUserAction } from "@/app/actions/adminActions";
 import Form from "@/app/components/Form";
@@ -36,7 +36,7 @@ export default async function AdminUsersPage({ searchParams }) {
                     {u.id === admin.id ? (
                       <span className="muted">Sua conta</span>
                     ) : (
-                      <Form action={deleteUserAction}>
+                      <Form action={deleteUserAction} confirmMessage="Deseja realmente excluir este usuário?">
                         <input type="hidden" name="id" value={u.id} />
                         <button className="btn danger small" type="submit" title="Excluir usuário" aria-label={`Excluir ${u.name}`}>Excluir</button>
                       </Form>

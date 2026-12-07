@@ -27,7 +27,7 @@ export default async function AdminGroupsPage({ searchParams }) {
       <div className="card">
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Grupo</th><th>Disciplina</th><th>Criador</th><th>Modalidade</th><th>Membros</th><th>Ações</th></tr></thead>
+            <thead><tr><th>Grupo</th><th>Disciplina</th><th>Criador</th><th>Modalidade</th><th>Membros</th><th>AÃ§Ãµes</th></tr></thead>
             <tbody>
               {groups.length === 0 && <tr><td colSpan="6" className="muted">Nenhum grupo cadastrado.</td></tr>}
               {groups.map((g) => (
@@ -38,7 +38,7 @@ export default async function AdminGroupsPage({ searchParams }) {
                   <td>{g.modality}</td>
                   <td>{g.member_count}/{g.max_members}</td>
                   <td>
-                    <Form action={deleteGroupAction}>
+                    <Form action={deleteGroupAction} confirmMessage="Deseja realmente excluir este grupo?">
                       <input type="hidden" name="id" value={g.id} />
                       <button className="btn danger small" type="submit">Excluir</button>
                     </Form>
