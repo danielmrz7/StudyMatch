@@ -1,4 +1,4 @@
-"use server";
+﻿"use server";
 
 import { redirect } from "next/navigation";
 import { query } from "@/lib/db";
@@ -40,16 +40,29 @@ export async function registerAction(formData) {
 export async function loginAction(formData) {
   const email = String(formData.get("email") || "").trim().toLowerCase();
   const password = String(formData.get("password") || "");
+  const mode = String(formData.get("mode") || "student");
+  const loginPath = mode === "admin" ? "/login/admin" : "/login/aluno";
+
   if (!email || !password) {
-    redirect("/login?error=Informe+e-mail+e+senha.");
+    redirect(`${loginPath}?error=Informe+e-mail+e+senha.`);
   }
-  const rows = await query("SELECT id, password_hash FROM users WHERE email = ? LIMIT 1", [email]);
+  const rows = await query("SELECT id, password_hash, role FROM users WHERE email = ? LIMIT 1", [email]);
   const user = rows[0];
   if (!user || user.password_hash !== hashPassword(password)) {
-    redirect("/login?error=Credenciais+inv%C3%A1lidas.");
+    redirect(`${loginPath}?error=Credenciais+inv%C3%A1lidas.`);
   }
+
+  if (mode === "admin" && user.role !== "ADMIN") {
+    redirect("/login/admin?error=Esta+conta+n%C3%A3o+tem+permiss%C3%A3o+de+administrador.");
+  }
+  if (mode === "student" && user.role === "ADMIN") {
+    // Admins can still use the student area, but guide them to the right place.
+    await createSession(user.id);
+    redirect("/admin");
+  }
+
   await createSession(user.id);
-  redirect("/dashboard");
+  redirect(user.role === "ADMIN" ? "/admin" : "/dashboard");
 }
 
 export async function logoutAction() {

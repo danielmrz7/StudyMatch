@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { query } from "@/lib/db";
 
 export default async function HomePage() {
@@ -25,6 +25,7 @@ export default async function HomePage() {
         </p>
         <div className="row" style={{ marginTop: 18 }}>
           <Link className="btn" href="/groups">Explorar grupos</Link>
+          <Link className="btn secondary" href="/login">Entrar</Link>
           <Link className="btn secondary" href="/register">Criar conta</Link>
         </div>
       </section>
@@ -39,7 +40,7 @@ export default async function HomePage() {
           )}
           {groups.map((g) => (
             <div className="card" key={g.id}>
-              <p className="muted">{g.discipline_name} • {g.modality}</p>
+              <p className="muted">{g.discipline_name} · {g.modality}</p>
               <h3>{g.name}</h3>
               <p>{g.description}</p>
               <Link href={`/groups/${g.id}`}>Ver detalhes</Link>
