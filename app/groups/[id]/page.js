@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { notFound } from "next/navigation";
 import { query } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
@@ -87,7 +87,7 @@ export default async function GroupDetailPage({ params, searchParams }) {
       <div>
         <p className="muted"><Link href="/groups">← Voltar para grupos</Link></p>
         <h1>{group.name}</h1>
-        <p className="muted">{group.discipline_name} • {group.modality} • {group.member_count}/{group.max_members} participantes</p>
+        <p className="muted">{group.discipline_name} · {group.modality} · {group.member_count}/{group.max_members} participantes</p>
       </div>
 
       {sp?.ok && <div className="success">{sp.ok}</div>}
@@ -153,29 +153,53 @@ export default async function GroupDetailPage({ params, searchParams }) {
               {posts.length === 0 && <p className="muted">Nenhuma publicação ainda.</p>}
               {posts.map((p) => (
                 <div className="card" key={p.id} style={{ background: "#fafafa" }}>
-                  <p><strong>{p.author_name}</strong> <span className="meta">• {formatDateTime(p.created_at)}</span></p>
-                  <p style={{ whiteSpace: "pre-wrap" }}>{p.content}</p>
-                  {(user.id === p.user_id || user.role === "ADMIN") && (
-                    <Form action={deletePostAction}>
-                      <input type="hidden" name="group_id" value={group.id} />
-                      <input type="hidden" name="post_id" value={p.id} />
-                      <button className="btn danger small" type="submit">Excluir publicação</button>
-                    </Form>
-                  )}
+                  <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <p style={{ marginBottom: 4 }}><strong>{p.author_name}</strong> <span className="meta">? {formatDateTime(p.created_at)}</span></p>
+                      <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{p.content}</p>
+                    </div>
+                    {(user.id === p.user_id || user.role === "ADMIN") && (
+                      <Form action={deletePostAction} style={{ margin: 0 }}>
+                        <input type="hidden" name="group_id" value={group.id} />
+                        <input type="hidden" name="post_id" value={p.id} />
+                        <button className="btn danger small icon-btn" type="submit" title="Excluir publica??o" aria-label="Excluir publica??o" style={{ padding: "6px 8px", lineHeight: 0, flexShrink: 0 }}>
+                          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M3 6h18" />
+                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                            <line x1="10" x2="10" y1="11" y2="17" />
+                            <line x1="14" x2="14" y1="11" y2="17" />
+                          </svg>
+                        </button>
+                      </Form>
+                    )}
+                  </div>
 
                   <div style={{ marginTop: 12, paddingLeft: 12, borderLeft: "3px solid #e5e7eb" }}>
-                    <p className="muted"><strong>Comentários</strong></p>
+                    <p className="muted"><strong>Coment?rios</strong></p>
                     {(commentsByPost[p.id] || []).map((c) => (
                       <div key={c.id} style={{ marginBottom: 10 }}>
-                        <p style={{ marginBottom: 4 }}><strong>{c.author_name}</strong> <span className="meta">• {formatDateTime(c.created_at)}</span></p>
-                        <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{c.content}</p>
-                        {(user.id === c.user_id || user.role === "ADMIN") && (
-                          <Form action={deleteCommentAction} style={{ marginTop: 4 }}>
-                            <input type="hidden" name="group_id" value={group.id} />
-                            <input type="hidden" name="comment_id" value={c.id} />
-                            <button className="btn danger small" type="submit">Excluir</button>
-                          </Form>
-                        )}
+                        <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <p style={{ marginBottom: 4 }}><strong>{c.author_name}</strong> <span className="meta">? {formatDateTime(c.created_at)}</span></p>
+                            <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{c.content}</p>
+                          </div>
+                          {(user.id === c.user_id || user.role === "ADMIN") && (
+                            <Form action={deleteCommentAction} style={{ margin: 0 }}>
+                              <input type="hidden" name="group_id" value={group.id} />
+                              <input type="hidden" name="comment_id" value={c.id} />
+                              <button className="btn danger small icon-btn" type="submit" title="Excluir coment?rio" aria-label="Excluir coment?rio" style={{ padding: "6px 8px", lineHeight: 0, flexShrink: 0 }}>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                  <path d="M3 6h18" />
+                                  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                  <line x1="10" x2="10" y1="11" y2="17" />
+                                  <line x1="14" x2="14" y1="11" y2="17" />
+                                </svg>
+                              </button>
+                            </Form>
+                          )}
+                        </div>
                       </div>
                     ))}
                     <Form action={createCommentAction} style={{ marginTop: 8 }}>
@@ -261,7 +285,7 @@ export default async function GroupDetailPage({ params, searchParams }) {
               {sessions.map((s) => (
                 <div key={s.id} className="card" style={{ background: "#fafafa" }}>
                   <p><strong>{s.title}</strong> <span className="badge">{s.modality}</span></p>
-                  <p className="meta">{String(s.session_date).slice(0,10)} às {String(s.session_time).slice(0,5)} {s.location ? `• ${s.location}` : ""}</p>
+                  <p className="meta">{String(s.session_date).slice(0,10)} às {String(s.session_time).slice(0,5)} {s.location ? `· ${s.location}` : ""}</p>
                   {s.description && <p>{s.description}</p>}
                   <p className="meta">Criado por {s.creator_name}</p>
                   {(user.id === s.created_by || user.role === "ADMIN") && (

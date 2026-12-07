@@ -1,4 +1,4 @@
-"use server";
+﻿"use server";
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -58,4 +58,22 @@ export async function deleteGroupAction(formData) {
   await query("DELETE FROM study_groups WHERE id=?", [id]);
   revalidatePath("/admin/groups");
   redirect("/admin/groups?ok=Grupo+removido.");
+}
+
+export async function deleteUserAction(formData) {
+  const admin = await requireAdmin();
+  const id = Number(formData.get("id") || 0);
+  if (!id) redirect("/admin/users?error=ID+inv%C3%A1lido.");
+  if (id === admin.id) redirect("/admin/users?error=Voc%C3%AA+n%C3%A3o+pode+excluir+a+pr%C3%B3pria+conta.");
+
+  const rows = await query("SELECT id, name, role FROM users WHERE id=? LIMIT 1", [id]);
+  const target = rows[0];
+  if (!target) redirect("/admin/users?error=Usu%C3%A1rio+n%C3%A3o+encontrado.");
+
+  await query("DELETE FROM users WHERE id=?", [id]);
+  // A FK de sessions é ON DELETE CASCADE, mas garantimos limpeza explícita.
+  await query("DELETE FROM sessions WHERE user_id=?", [id]);
+
+  revalidatePath("/admin/users");
+  redirect(`/admin/users?ok=Usu%C3%A1rio+${encodeURIComponent(target.name)}+removido.`);
 }

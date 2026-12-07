@@ -20,7 +20,7 @@ export default async function RootLayout({ children }) {
             <nav className="nav-links">
               <Link href="/groups">Grupos</Link>
               {user && <Link href="/dashboard">Meu painel</Link>}
-              {user && <Link href="/groups/new">Criar grupo</Link>}
+              {user?.role === "ADMIN" && <Link href="/groups/new">Criar grupo</Link>}
               {user?.role === "ADMIN" && <Link href="/admin">Administração</Link>}
               {!user && <Link href="/login">Entrar</Link>}
               {!user && <Link className="btn small" href="/register">Cadastrar</Link>}

@@ -1,12 +1,11 @@
-"use server";
+﻿"use server";
 
 import { redirect } from "next/navigation";
 import { query } from "@/lib/db";
 import { getCurrentUser, requireAdmin } from "@/lib/auth";
 
 export async function createGroupAction(formData) {
-  const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  const user = await requireAdmin();
 
   const name = String(formData.get("name") || "").trim();
   const description = String(formData.get("description") || "").trim();

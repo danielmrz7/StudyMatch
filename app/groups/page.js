@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { query } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { requestJoinAction } from "@/app/actions/groupActions";
@@ -59,11 +59,11 @@ export default async function GroupsPage({ searchParams }) {
           <h1>Grupos de estudo</h1>
           <p className="muted">Explore grupos públicos e solicite participação nos temas do seu interesse.</p>
         </div>
-        {user && <Link className="btn" href="/groups/new">Criar grupo</Link>}
+        {user?.role === "ADMIN" && <Link className="btn" href="/groups/new">Criar grupo</Link>}
       </div>
 
       <div className="card">
-        <Form method="get" className="row" style={{ alignItems: "end" }}>
+        <form method="get" className="row" style={{ alignItems: "end" }}>
           <label style={{ flex: 1, minWidth: 220 }}>Buscar
             <input name="q" defaultValue={q} placeholder="Nome ou descrição" />
           </label>
@@ -75,7 +75,7 @@ export default async function GroupsPage({ searchParams }) {
           </label>
           <button className="btn" type="submit">Filtrar</button>
           <Link className="btn secondary" href="/groups">Limpar</Link>
-        </Form>
+        </form>
       </div>
 
       <div className="grid">
@@ -85,10 +85,10 @@ export default async function GroupsPage({ searchParams }) {
           const full = Number(g.member_count) >= Number(g.max_members);
           return (
             <div className="card" key={g.id}>
-              <p className="muted">{g.discipline_name} • {g.modality}</p>
+              <p className="muted">{g.discipline_name} · {g.modality}</p>
               <h3>{g.name}</h3>
               <p>{g.description}</p>
-              <p className="meta">{g.member_count}/{g.max_members} participantes • Criado por {g.creator_name}</p>
+              <p className="meta">{g.member_count}/{g.max_members} participantes · Criado por {g.creator_name}</p>
               <div className="row" style={{ marginTop: 10 }}>
                 <Link className="btn secondary small" href={`/groups/${g.id}`}>Ver detalhes</Link>
                 {user && !status && !full && (
