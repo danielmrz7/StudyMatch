@@ -24,14 +24,14 @@ export default async function AdminDisciplinesPage({ searchParams }) {
             <label style={{ flex: 2 }}>Nome *
               <input name="name" required />
             </label>
-            <label style={{ flex: 1 }}>CÃ³digo *
+            <label style={{ flex: 1 }}>Código *
               <input name="code" required />
             </label>
           </div>
           <label>Curso
             <input name="course" />
           </label>
-          <label>DescriÃ§Ã£o
+          <label>Descrição
             <textarea name="description" />
           </label>
           <button className="btn" type="submit">Cadastrar</button>
@@ -42,7 +42,7 @@ export default async function AdminDisciplinesPage({ searchParams }) {
         <h3>Disciplinas cadastradas</h3>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Nome</th><th>CÃ³digo</th><th>Curso</th><th>DescriÃ§Ã£o</th><th>AÃ§Ãµes</th></tr></thead>
+            <thead><tr><th>Nome</th><th>Código</th><th>Curso</th><th>Descrição</th><th>Ações</th></tr></thead>
             <tbody>
               {disciplines.length === 0 && <tr><td colSpan="5" className="muted">Nenhuma disciplina cadastrada.</td></tr>}
               {disciplines.map((d) => (

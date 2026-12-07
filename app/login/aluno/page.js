@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { loginAction } from "@/app/actions/authActions";
 import { getCurrentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";

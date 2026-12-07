@@ -1,4 +1,4 @@
-﻿import "./globals.css";
+import "./globals.css";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { logoutAction } from "@/app/actions/authActions";
