@@ -19,7 +19,7 @@ export default async function RootLayout({ children }) {
             <Link className="brand" href="/">StudyMatch</Link>
             <nav className="nav-links">
               <Link href="/groups">Grupos</Link>
-              {user && <Link href="/dashboard">Meu painel</Link>}
+              {user && <Link href={user.role === "ADMIN" ? "/admin" : `/dashboard/${user.id}`}>Meu painel</Link>}
               {user?.role === "ADMIN" && <Link href="/groups/new">Criar grupo</Link>}
               {user?.role === "ADMIN" && <Link href="/admin">Administração</Link>}
               {!user && <Link href="/login">Entrar</Link>}

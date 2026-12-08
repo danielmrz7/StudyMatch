@@ -9,7 +9,7 @@ export const metadata = {
 
 export default async function HomePage() {
   const user = await getCurrentUser();
-  if (user) redirect(user.role === "ADMIN" ? "/admin" : "/dashboard");
+  if (user) redirect(user.role === "ADMIN" ? "/admin" : `/dashboard/${user.id}`);
 
   return (
     <div className="stack" style={{ maxWidth: 760, margin: "24px auto 0" }}>

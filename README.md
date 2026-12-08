@@ -22,8 +22,8 @@ Permitir que estudantes encontrem grupos de estudo por disciplina, solicitem par
 - **Receita 13 (Next.js básico, App Router, layout/page):** estrutura `app/layout.js`, `app/page.js`, rotas por pastas.
 - **Receita 14 (componentes, composição):** componentes e páginas organizados por rota; reaproveitamento de layout.
 - **Receita 15 (layouts aninhados/navegação):** `RootLayout` com navegação global via `next/link`; layouts por segmento quando aplicável.
-- **Receita 16 (data fetching no servidor, `searchParams`):** páginas server-side async consultando dados no servidor e usando `searchParams` (filtro de grupos).
-- **Receita 17 (formulários):** formulários e filtros via query string (ex.: listagem de grupos com `searchParams`) e submissões por formulário.
+- **Receita 16 (data fetching no servidor):** páginas server-side async consultando dados no servidor; filtros por **rotas dinâmicas** (`/groups/disciplina/[id]`, `/groups/busca/[termo]`) e `searchParams` para mensagens de feedback.
+- **Receita 17 (formulários):** formulários de filtro e de conteúdo; filtros redirecionam para as rotas dinâmicas equivalentes.
 - **Receita 18 (Client Components, hooks, interação):** padrão de interação compreendido; projeto priorizou Server Components + Server Actions (mantendo simplicidade).
 - **Receita 19 (Route Handlers / API):** estrutura do App Router compatível; operações principais implementadas via Server Actions (padrão consolidado na 21).
 - **Receita 20:** não havia pasta `receita20` no material disponível; composição server/client considerada pelo conjunto das receitas seguintes.
@@ -39,8 +39,9 @@ Permitir que estudantes encontrem grupos de estudo por disciplina, solicitem par
 - Controle de acesso (usuário autenticado / administrador) validado no servidor
 - Perfil do estudante (consulta e edição)
 - CRUD de disciplinas (admin)
-- CRUD/listagem de grupos de estudo (criação por usuário autenticado; remoção administrativa)
+- CRUD/listagem de grupos de estudo (criação por administrador; remoção administrativa)
 - Catálogo público de grupos com filtro por disciplina/busca
+- Rotas dinâmicas por ID: `/groups/[id]`, `/login/[role]`, `/dashboard/[userId]`, `/users/[id]`, filtros de grupos e páginas de detalhe do admin
 - Solicitação de participação com status PENDENTE/APROVADA/REJEITADA
 - Aprovação/rejeição de solicitações pelo administrador (com registro de decisor e data)
 - Área interna do grupo (membros aprovados): publicações, comentários, materiais
@@ -118,10 +119,17 @@ lib/
   auth.js         # Sessão/autenticação e guards
   format.js       # Formatação de datas
 scripts/
-  migration-db.js # Criação de tabelas e seed
+  migration-db.js              # Criação de tabelas e seed
+  cleanup-admin-memberships.js # Remove vínculos antigos de admin como membro/aluno
 ```
+
+## Documentação
+
+- [`DOCUMENTACAO.md`](./DOCUMENTACAO.md) — documentação técnica completa (rotas, actions, autenticação, banco, regras de negócio).
+- [`DIAGRAMA-BANCO.md`](./DIAGRAMA-BANCO.md) — diagrama ER (Mermaid/crow's foot), cardinalidades, dicionário de dados e índices.
 
 ## Observações
 
 - O cadastro público cria apenas usuários com papel `STUDENT`. O administrador inicial é criado pela migration.
+- Administradores criam e moderam grupos, mas nunca aparecem como participantes/matriculados: apenas usuários `STUDENT` entram em listas, contagens e solicitações. Para limpar vínculos criados antes dessa regra, rode `npm run cleanup:admin-memberships`.
 - Para produção, recomenda-se substituir o hash SHA-256 por um algoritmo de senha dedicado (ex.: bcrypt) e configurar variáveis seguras.

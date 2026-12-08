@@ -1,6 +1,7 @@
+import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
-import { createDisciplineAction, updateDisciplineAction, deleteDisciplineAction } from "@/app/actions/adminActions";
+import { createDisciplineAction, deleteDisciplineAction } from "@/app/actions/adminActions";
 import Form from "@/app/components/Form";
 
 export const metadata = { title: "Disciplinas - Admin - StudyMatch" };
@@ -47,18 +48,13 @@ export default async function AdminDisciplinesPage({ searchParams }) {
               {disciplines.length === 0 && <tr><td colSpan="5" className="muted">Nenhuma disciplina cadastrada.</td></tr>}
               {disciplines.map((d) => (
                 <tr key={d.id}>
-                  <td>
-                    <Form action={updateDisciplineAction} id={`upd-${d.id}`}>
-                      <input type="hidden" name="id" value={d.id} />
-                      <input name="name" defaultValue={d.name} required />
-                    </Form>
-                  </td>
-                  <td><input name="code" form={`upd-${d.id}`} defaultValue={d.code} required /></td>
-                  <td><input name="course" form={`upd-${d.id}`} defaultValue={d.course || ""} /></td>
-                  <td><input name="description" form={`upd-${d.id}`} defaultValue={d.description || ""} /></td>
+                  <td><Link href={`/admin/disciplines/${d.id}`}>{d.name}</Link></td>
+                  <td>{d.code}</td>
+                  <td>{d.course || "-"}</td>
+                  <td>{d.description || "-"}</td>
                   <td>
                     <div className="row">
-                      <button className="btn small" type="submit" form={`upd-${d.id}`}>Salvar</button>
+                      <Link className="btn secondary small" href={`/admin/disciplines/${d.id}`}>Editar</Link>
                       <Form action={deleteDisciplineAction} confirmMessage="Deseja realmente excluir esta disciplina?">
                         <input type="hidden" name="id" value={d.id} />
                         <button className="btn danger small" type="submit">Excluir</button>

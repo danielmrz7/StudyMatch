@@ -5,13 +5,14 @@ import { revalidatePath } from "next/cache";
 import { query } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 
-async function assertGroupMember(groupId) {
+async function assertGroupAccess(groupId) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const rows = await query(
     "SELECT id FROM group_members WHERE group_id=? AND user_id=? LIMIT 1",
     [groupId, user.id]
   );
+  // Admin tem acesso de moderação; isso não significa matrícula como aluno.
   const isAdmin = user.role === "ADMIN";
   if (rows.length === 0 && !isAdmin) redirect(`/groups/${groupId}?error=Acesso+restrito+a+membros+aprovados.`);
   return user;
@@ -20,7 +21,7 @@ async function assertGroupMember(groupId) {
 export async function createPostAction(formData) {
   const groupId = Number(formData.get("group_id") || 0);
   const content = String(formData.get("content") || "").trim();
-  const user = await assertGroupMember(groupId);
+  const user = await assertGroupAccess(groupId);
   if (!content) redirect(`/groups/${groupId}?error=Escreva+o+conte%C3%BAdo+da+publica%C3%A7%C3%A3o.#discussoes`);
   await query("INSERT INTO posts (group_id, user_id, content) VALUES (?, ?, ?)", [groupId, user.id, content]);
   revalidatePath(`/groups/${groupId}`);
@@ -45,7 +46,7 @@ export async function createCommentAction(formData) {
   const groupId = Number(formData.get("group_id") || 0);
   const postId = Number(formData.get("post_id") || 0);
   const content = String(formData.get("content") || "").trim();
-  const user = await assertGroupMember(groupId);
+  const user = await assertGroupAccess(groupId);
   if (!content) redirect(`/groups/${groupId}?error=Escreva+o+coment%C3%A1rio.#discussoes`);
   const post = await query("SELECT id FROM posts WHERE id=? AND group_id=? LIMIT 1", [postId, groupId]);
   if (post.length === 0) redirect(`/groups/${groupId}?error=Publica%C3%A7%C3%A3o+n%C3%A3o+encontrada.#discussoes`);
@@ -76,7 +77,7 @@ export async function createMaterialAction(formData) {
   const title = String(formData.get("title") || "").trim();
   const url = String(formData.get("url") || "").trim();
   const description = String(formData.get("description") || "").trim();
-  const user = await assertGroupMember(groupId);
+  const user = await assertGroupAccess(groupId);
   if (!title || !url) redirect(`/groups/${groupId}?error=Informe+t%C3%ADtulo+e+link+do+material.#materiais`);
   await query(
     "INSERT INTO study_materials (group_id, user_id, title, url, description) VALUES (?, ?, ?, ?, ?)",
@@ -108,7 +109,7 @@ export async function createSessionAction(formData) {
   const sessionTime = String(formData.get("session_time") || "");
   const modality = String(formData.get("modality") || "ONLINE");
   const location = String(formData.get("location") || "").trim();
-  const user = await assertGroupMember(groupId);
+  const user = await assertGroupAccess(groupId);
   if (!title || !sessionDate || !sessionTime) redirect(`/groups/${groupId}?error=Preencha+os+campos+do+encontro.#encontros`);
   if (!["PRESENCIAL", "ONLINE"].includes(modality)) redirect(`/groups/${groupId}?error=Modalidade+inv%C3%A1lida.#encontros`);
   await query(

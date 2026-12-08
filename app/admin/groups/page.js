@@ -11,7 +11,8 @@ export default async function AdminGroupsPage({ searchParams }) {
   const sp = await searchParams;
   const groups = await query(
     `SELECT g.id, g.name, g.modality, g.max_members, d.name AS discipline_name, u.name AS creator_name,
-            (SELECT COUNT(*) FROM group_members gm WHERE gm.group_id = g.id) AS member_count
+            (SELECT COUNT(*) FROM group_members gm JOIN users mu ON mu.id = gm.user_id
+             WHERE gm.group_id = g.id AND mu.role = 'STUDENT') AS member_count
      FROM study_groups g
      JOIN disciplines d ON d.id = g.discipline_id
      JOIN users u ON u.id = g.creator_id
@@ -32,16 +33,19 @@ export default async function AdminGroupsPage({ searchParams }) {
               {groups.length === 0 && <tr><td colSpan="6" className="muted">Nenhum grupo cadastrado.</td></tr>}
               {groups.map((g) => (
                 <tr key={g.id}>
-                  <td><Link href={`/groups/${g.id}`}>{g.name}</Link></td>
+                  <td><Link href={`/admin/groups/${g.id}`}>{g.name}</Link></td>
                   <td>{g.discipline_name}</td>
                   <td>{g.creator_name}</td>
                   <td>{g.modality}</td>
                   <td>{g.member_count}/{g.max_members}</td>
                   <td>
-                    <Form action={deleteGroupAction} confirmMessage="Deseja realmente excluir este grupo?">
-                      <input type="hidden" name="id" value={g.id} />
-                      <button className="btn danger small" type="submit">Excluir</button>
-                    </Form>
+                    <div className="row">
+                      <Link className="btn secondary small" href={`/groups/${g.id}`}>Ver</Link>
+                      <Form action={deleteGroupAction} confirmMessage="Deseja realmente excluir este grupo?">
+                        <input type="hidden" name="id" value={g.id} />
+                        <button className="btn danger small" type="submit">Excluir</button>
+                      </Form>
+                    </div>
                   </td>
                 </tr>
               ))}

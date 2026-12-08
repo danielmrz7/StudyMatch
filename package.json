@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "migrate": "node scripts/migration-db.js"
+    "migrate": "node scripts/migration-db.js",
+    "cleanup:admin-memberships": "node scripts/cleanup-admin-memberships.js"
   },
   "dependencies": {
     "dotenv": "^16.4.5",

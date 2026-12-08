@@ -8,7 +8,7 @@ export const metadata = { title: "Cadastro - StudyMatch" };
 
 export default async function RegisterPage({ searchParams }) {
   const user = await getCurrentUser();
-  if (user) redirect("/dashboard");
+  if (user) redirect(user.role === "ADMIN" ? "/admin" : `/dashboard/${user.id}`);
   const params = await searchParams;
   const error = params?.error;
 

@@ -6,10 +6,17 @@ export const metadata = { title: "Administração - StudyMatch" };
 
 export default async function AdminPage() {
   await requireAdmin();
-  const [users] = await query("SELECT COUNT(*) AS total FROM users");
+  const [users] = await query("SELECT COUNT(*) AS total FROM users WHERE role='STUDENT'");
   const [groups] = await query("SELECT COUNT(*) AS total FROM study_groups");
-  const [pending] = await query("SELECT COUNT(*) AS total FROM membership_requests WHERE status='PENDENTE'");
-  const [members] = await query("SELECT COUNT(*) AS total FROM group_members");
+  const [pending] = await query(
+    `SELECT COUNT(*) AS total FROM membership_requests mr
+     JOIN users u ON u.id = mr.user_id AND u.role = 'STUDENT'
+     WHERE mr.status='PENDENTE'`
+  );
+  const [members] = await query(
+    `SELECT COUNT(*) AS total FROM group_members gm
+     JOIN users u ON u.id = gm.user_id AND u.role = 'STUDENT'`
+  );
   const [posts] = await query("SELECT COUNT(*) AS total FROM posts");
 
   const cards = [

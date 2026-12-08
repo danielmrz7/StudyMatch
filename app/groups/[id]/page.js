@@ -20,7 +20,8 @@ export default async function GroupDetailPage({ params, searchParams }) {
 
   const rows = await query(
     `SELECT g.*, d.name AS discipline_name, u.name AS creator_name,
-            (SELECT COUNT(*) FROM group_members gm WHERE gm.group_id = g.id) AS member_count
+            (SELECT COUNT(*) FROM group_members gm JOIN users mu ON mu.id = gm.user_id
+             WHERE gm.group_id = g.id AND mu.role = 'STUDENT') AS member_count
      FROM study_groups g
      JOIN disciplines d ON d.id = g.discipline_id
      JOIN users u ON u.id = g.creator_id
@@ -31,17 +32,23 @@ export default async function GroupDetailPage({ params, searchParams }) {
   if (!group) notFound();
 
   const user = await getCurrentUser();
+  const isAdmin = user?.role === "ADMIN";
+  const isStudent = user?.role === "STUDENT";
   let myRequest = null;
   let isMember = false;
-  if (user) {
+  if (isStudent) {
     const req = await query("SELECT status FROM membership_requests WHERE group_id=? AND user_id=? LIMIT 1", [groupId, user.id]);
     myRequest = req[0]?.status || null;
     const mem = await query("SELECT id FROM group_members WHERE group_id=? AND user_id=? LIMIT 1", [groupId, user.id]);
-    isMember = mem.length > 0 || user.role === "ADMIN";
+    isMember = mem.length > 0;
   }
+  // Admin acessa o conteúdo para moderação, mas não é participante do grupo.
+  const canManage = isMember || isAdmin;
 
   const members = await query(
-    `SELECT u.id, u.name, u.course FROM group_members gm JOIN users u ON u.id = gm.user_id WHERE gm.group_id=? ORDER BY u.name`,
+    `SELECT u.id, u.name, u.course FROM group_members gm
+     JOIN users u ON u.id = gm.user_id AND u.role = 'STUDENT'
+     WHERE gm.group_id=? ORDER BY u.name`,
     [groupId]
   );
 
@@ -49,7 +56,7 @@ export default async function GroupDetailPage({ params, searchParams }) {
   let materials = [];
   let sessions = [];
   let commentsByPost = {};
-  if (isMember) {
+  if (canManage) {
     posts = await query(
       `SELECT p.id, p.content, p.created_at, p.user_id, u.name AS author_name
        FROM posts p JOIN users u ON u.id=p.user_id WHERE p.group_id=? ORDER BY p.created_at DESC`,
@@ -116,28 +123,28 @@ export default async function GroupDetailPage({ params, searchParams }) {
         <div className="card">
           <h3>Participação</h3>
           {!user && <p className="muted">Faça <Link href="/login">login</Link> para solicitar participação.</p>}
-          {user && !isMember && !myRequest && !full && (
+          {isStudent && !isMember && !myRequest && !full && (
             <Form action={requestJoinAction}>
               <input type="hidden" name="group_id" value={group.id} />
               <p className="muted">Este grupo é público. Para acessar a área interna, solicite participação.</p>
               <button className="btn" type="submit">Solicitar participação</button>
             </Form>
           )}
-          {user && !isMember && !myRequest && full && <p className="error">Este grupo atingiu a capacidade máxima.</p>}
-          {user && myRequest === "PENDENTE" && <p className="badge warn">Solicitação pendente</p>}
-          {user && myRequest === "REJEITADA" && <p className="badge bad">Solicitação rejeitada</p>}
-          {user && isMember && <p className="badge ok">Você participa deste grupo</p>}
-          {user && user.role === "ADMIN" && <p className="muted" style={{marginTop:8}}>Administrador: acesso de moderação liberado.</p>}
+          {isStudent && !isMember && !myRequest && full && <p className="error">Este grupo atingiu a capacidade máxima.</p>}
+          {isStudent && myRequest === "PENDENTE" && <p className="badge warn">Solicitação pendente</p>}
+          {isStudent && myRequest === "REJEITADA" && <p className="badge bad">Solicitação rejeitada</p>}
+          {isStudent && isMember && <p className="badge ok">Você participa deste grupo</p>}
+          {isAdmin && <p className="muted" style={{marginTop:8}}>Administrador: acesso de moderação liberado. Você não aparece como participante.</p>}
         </div>
       </div>
 
-      {!isMember && (
+      {!canManage && (
         <div className="card info">
           A área de discussões, materiais e encontros é exclusiva para membros aprovados.
         </div>
       )}
 
-      {isMember && (
+      {canManage && (
         <>
           <div className="card" id="discussoes">
             <h2 className="section-title">Discussões</h2>

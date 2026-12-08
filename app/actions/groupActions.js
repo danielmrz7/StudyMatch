@@ -33,12 +33,8 @@ export async function createGroupAction(formData) {
     [name, description, objective, maxMembers, modality, location, schedulePref, disciplineId, user.id]
   );
 
-  // creator becomes a member for convenience, but does NOT gain approval power (RN05)
-  await query("INSERT IGNORE INTO group_members (group_id, user_id) VALUES (?, ?)", [result.insertId, user.id]);
-  await query(
-    "INSERT IGNORE INTO membership_requests (group_id, user_id, status, decided_at, decided_by) VALUES (?, ?, 'APROVADA', NOW(), NULL)",
-    [result.insertId, user.id]
-  );
+  // Administradores criam e moderam grupos, mas não são matriculados como alunos.
+  // Participação é exclusiva de usuários STUDENT.
 
   redirect(`/groups/${result.insertId}?ok=Grupo+criado+com+sucesso.`);
 }
@@ -49,10 +45,14 @@ export async function requestJoinAction(formData) {
 
   const groupId = Number(formData.get("group_id") || 0);
   if (!groupId) redirect("/groups");
+  if (user.role === "ADMIN") {
+    redirect(`/groups/${groupId}?error=Administradores+n%C3%A3o+solicitam+participa%C3%A7%C3%A3o+como+estudantes.`);
+  }
 
   const groupRows = await query(
     `SELECT g.id, g.max_members,
-            (SELECT COUNT(*) FROM group_members gm WHERE gm.group_id = g.id) AS member_count
+            (SELECT COUNT(*) FROM group_members gm JOIN users mu ON mu.id = gm.user_id
+             WHERE gm.group_id = g.id AND mu.role = 'STUDENT') AS member_count
      FROM study_groups g WHERE g.id = ? LIMIT 1`,
     [groupId]
   );
@@ -88,23 +88,31 @@ export async function decideRequestAction(formData) {
   const admin = await requireAdmin();
   const requestId = Number(formData.get("request_id") || 0);
   const decision = String(formData.get("decision") || "");
-  if (!requestId || !["APROVADA", "REJEITADA"].includes(decision)) redirect("/admin/requests?error=A%C3%A7%C3%A3o+inv%C3%A1lida.");
+  // Permite voltar à página de detalhe da solicitação quando a ação parte dela.
+  const rawNext = String(formData.get("next") || "");
+  const next = rawNext.startsWith("/admin/requests") ? rawNext.split("?")[0] : "/admin/requests";
+  if (!requestId || !["APROVADA", "REJEITADA"].includes(decision)) redirect(`${next}?error=A%C3%A7%C3%A3o+inv%C3%A1lida.`);
 
   const rows = await query(
-    `SELECT mr.id, mr.group_id, mr.user_id, mr.status, g.max_members,
-            (SELECT COUNT(*) FROM group_members gm WHERE gm.group_id = mr.group_id) AS member_count
+    `SELECT mr.id, mr.group_id, mr.user_id, mr.status, g.max_members, u.role AS requester_role,
+            (SELECT COUNT(*) FROM group_members gm JOIN users mu ON mu.id = gm.user_id
+             WHERE gm.group_id = g.id AND mu.role = 'STUDENT') AS member_count
      FROM membership_requests mr
      JOIN study_groups g ON g.id = mr.group_id
+     JOIN users u ON u.id = mr.user_id
      WHERE mr.id = ? LIMIT 1`,
     [requestId]
   );
   const req = rows[0];
-  if (!req) redirect("/admin/requests?error=Solicita%C3%A7%C3%A3o+n%C3%A3o+encontrada.");
-  if (req.status !== "PENDENTE") redirect("/admin/requests?error=Esta+solicita%C3%A7%C3%A3o+j%C3%A1+foi+avaliada.");
+  if (!req) redirect(`${next}?error=Solicita%C3%A7%C3%A3o+n%C3%A3o+encontrada.`);
+  if (req.status !== "PENDENTE") redirect(`${next}?error=Esta+solicita%C3%A7%C3%A3o+j%C3%A1+foi+avaliada.`);
+  if (req.requester_role === "ADMIN") {
+    redirect(`${next}?error=Solicita%C3%A7%C3%B5es+de+administradores+n%C3%A3o+podem+ser+aprovadas+como+estudantes.`);
+  }
 
   if (decision === "APROVADA") {
     if (Number(req.member_count) >= Number(req.max_members)) {
-      redirect("/admin/requests?error=Grupo+lotado.+N%C3%A3o+%C3%A9+poss%C3%ADvel+aprovar.");
+      redirect(`${next}?error=Grupo+lotado.+N%C3%A3o+%C3%A9+poss%C3%ADvel+aprovar.`);
     }
     await query("INSERT IGNORE INTO group_members (group_id, user_id) VALUES (?, ?)", [req.group_id, req.user_id]);
   }
@@ -113,5 +121,18 @@ export async function decideRequestAction(formData) {
     "UPDATE membership_requests SET status=?, decided_at=NOW(), decided_by=? WHERE id=?",
     [decision, admin.id, requestId]
   );
-  redirect("/admin/requests?ok=Solicita%C3%A7%C3%A3o+atualizada.");
+  redirect(`${next}?ok=Solicita%C3%A7%C3%A3o+atualizada.`);
+}
+
+// Converte o formulário de busca em rotas dinâmicas por caminho.
+export async function searchGroupsAction(formData) {
+  const q = String(formData.get("q") || "").trim();
+  const disciplineId = Number(formData.get("discipline") || 0);
+
+  if (disciplineId && q) {
+    redirect(`/groups/disciplina/${disciplineId}/busca/${encodeURIComponent(q)}`);
+  }
+  if (disciplineId) redirect(`/groups/disciplina/${disciplineId}`);
+  if (q) redirect(`/groups/busca/${encodeURIComponent(q)}`);
+  redirect("/groups");
 }

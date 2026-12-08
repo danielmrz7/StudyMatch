@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { deleteUserAction } from "@/app/actions/adminActions";
@@ -26,21 +27,24 @@ export default async function AdminUsersPage({ searchParams }) {
             <tbody>
               {users.map((u) => (
                 <tr key={u.id}>
-                  <td>{u.name}</td>
+                  <td><Link href={`/admin/users/${u.id}`}>{u.name}</Link></td>
                   <td>{u.email}</td>
                   <td>{u.role === "ADMIN" ? <span className="badge">Admin</span> : <span className="badge ok">Estudante</span>}</td>
                   <td>{u.institution || "-"}</td>
                   <td>{u.course || "-"}</td>
                   <td>{new Date(u.created_at).toLocaleDateString("pt-BR")}</td>
                   <td>
-                    {u.id === admin.id ? (
-                      <span className="muted">Sua conta</span>
-                    ) : (
-                      <Form action={deleteUserAction} confirmMessage="Deseja realmente excluir este usuário?">
-                        <input type="hidden" name="id" value={u.id} />
-                        <button className="btn danger small" type="submit" title="Excluir usuário" aria-label={`Excluir ${u.name}`}>Excluir</button>
-                      </Form>
-                    )}
+                    <div className="row">
+                      <Link className="btn secondary small" href={`/admin/users/${u.id}`}>Detalhes</Link>
+                      {u.id === admin.id ? (
+                        <span className="muted">Sua conta</span>
+                      ) : (
+                        <Form action={deleteUserAction} confirmMessage="Deseja realmente excluir este usuário?">
+                          <input type="hidden" name="id" value={u.id} />
+                          <button className="btn danger small" type="submit" title="Excluir usuário" aria-label={`Excluir ${u.name}`}>Excluir</button>
+                        </Form>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}

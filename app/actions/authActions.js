@@ -34,7 +34,7 @@ export async function registerAction(formData) {
 
   const userId = result.insertId;
   await createSession(userId);
-  redirect("/dashboard");
+  redirect(`/dashboard/${userId}`);
 }
 
 export async function loginAction(formData) {
@@ -55,14 +55,8 @@ export async function loginAction(formData) {
   if (mode === "admin" && user.role !== "ADMIN") {
     redirect("/login/admin?error=Esta+conta+n%C3%A3o+tem+permiss%C3%A3o+de+administrador.");
   }
-  if (mode === "student" && user.role === "ADMIN") {
-    // Admins can still use the student area, but guide them to the right place.
-    await createSession(user.id);
-    redirect("/admin");
-  }
-
   await createSession(user.id);
-  redirect(user.role === "ADMIN" ? "/admin" : "/dashboard");
+  redirect(user.role === "ADMIN" ? "/admin" : `/dashboard/${user.id}`);
 }
 
 export async function logoutAction() {
@@ -80,11 +74,11 @@ export async function updateProfileAction(formData) {
   const bio = String(formData.get("bio") || "").trim();
   const interests = String(formData.get("interests") || "").trim();
 
-  if (!name) redirect("/dashboard/profile?error=O+nome+%C3%A9+obrigat%C3%B3rio.");
+  if (!name) redirect(`/users/${user.id}?error=O+nome+%C3%A9+obrigat%C3%B3rio.`);
 
   await query(
     "UPDATE users SET name=?, institution=?, course=?, bio=?, interests=? WHERE id=?",
     [name, institution, course, bio, interests, user.id]
   );
-  redirect("/dashboard/profile?ok=Perfil+atualizado+com+sucesso.");
+  redirect(`/users/${user.id}?ok=Perfil+atualizado+com+sucesso.`);
 }
