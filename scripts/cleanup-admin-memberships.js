@@ -1,5 +1,6 @@
 const path = require("path");
-require("dotenv").config({ path: path.resolve(process.cwd(), ".env.local") });
+require("dotenv").config({ path: path.resolve(process.cwd(), ".env") });
+require("dotenv").config({ path: path.resolve(process.cwd(), ".env.local"), override: true });
 const mysql = require("serverless-mysql");
 
 const sslEnabled = String(process.env.DB_SSL || "").toLowerCase() === "true";
@@ -16,7 +17,7 @@ const db = mysql({
 });
 
 async function cleanup() {
-  // Remove vínculos antigos de admin como aluno/membro (grupos criados antes da correção).
+  // Remove vÃ­nculos antigos de admin como aluno/membro (grupos criados antes da correÃ§Ã£o).
   const members = await db.query(
     `DELETE gm FROM group_members gm
      JOIN users u ON u.id = gm.user_id
@@ -29,7 +30,7 @@ async function cleanup() {
   );
 
   console.log(
-    `Limpeza concluída: ${members.affectedRows} participação(ões) e ${requests.affectedRows} solicitação(ões) de administradores removidas.`
+    `Limpeza concluÃ­da: ${members.affectedRows} participaÃ§Ã£o(Ãµes) e ${requests.affectedRows} solicitaÃ§Ã£o(Ãµes) de administradores removidas.`
   );
   await db.quit();
 }
@@ -39,3 +40,5 @@ cleanup().catch(async (e) => {
   await db.quit();
   process.exit(1);
 });
+
+

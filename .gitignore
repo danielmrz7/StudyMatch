@@ -1,6 +1,9 @@
-﻿node_modules
+node_modules
 .next
-.env.local
-.env
 .vercel
-.env*
+
+# env files
+.env
+.env.local
+.env*.local
+!.env.example

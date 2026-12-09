@@ -1,5 +1,6 @@
 const path = require("path");
-require("dotenv").config({ path: path.resolve(process.cwd(), ".env.local") });
+require("dotenv").config({ path: path.resolve(process.cwd(), ".env") });
+require("dotenv").config({ path: path.resolve(process.cwd(), ".env.local"), override: true });
 const mysql = require("serverless-mysql");
 
 const sslEnabled = String(process.env.DB_SSL || "").toLowerCase() === "true";
@@ -192,22 +193,22 @@ async function migrate() {
   await q(`
     INSERT INTO users (name, email, password_hash, role, institution, course, bio, interests)
     VALUES
-    ('Administrador', 'admin@studymatch.com', '${adminPass}', 'ADMIN', 'UFCG', 'Coordenação', 'Administrador da plataforma StudyMatch.', 'Gestão, Educação'),
-    ('Ana Estudante', 'ana@studymatch.com', '${studentPass}', 'STUDENT', 'UFCG', 'Ciência da Computação', 'Estudante interessada em web e banco de dados.', 'Programação Web, Banco de Dados');
+    ('Administrador', 'admin@studymatch.com', '${adminPass}', 'ADMIN', 'UFCG', 'CoordenaÃ§Ã£o', 'Administrador da plataforma StudyMatch.', 'GestÃ£o, EducaÃ§Ã£o'),
+    ('Ana Estudante', 'ana@studymatch.com', '${studentPass}', 'STUDENT', 'UFCG', 'CiÃªncia da ComputaÃ§Ã£o', 'Estudante interessada em web e banco de dados.', 'ProgramaÃ§Ã£o Web, Banco de Dados');
   `);
 
   await q(`
     INSERT INTO disciplines (name, code, description, course) VALUES
-    ('Programação Web', 'PWEB101', 'Desenvolvimento de aplicações web com Next.js.', 'Ciência da Computação'),
-    ('Banco de Dados', 'BD201', 'Modelagem e consultas em bancos relacionais.', 'Ciência da Computação'),
-    ('Engenharia de Software', 'ES301', 'Processos, requisitos e práticas de engenharia de software.', 'Ciência da Computação');
+    ('ProgramaÃ§Ã£o Web', 'PWEB101', 'Desenvolvimento de aplicaÃ§Ãµes web com Next.js.', 'CiÃªncia da ComputaÃ§Ã£o'),
+    ('Banco de Dados', 'BD201', 'Modelagem e consultas em bancos relacionais.', 'CiÃªncia da ComputaÃ§Ã£o'),
+    ('Engenharia de Software', 'ES301', 'Processos, requisitos e prÃ¡ticas de engenharia de software.', 'CiÃªncia da ComputaÃ§Ã£o');
   `);
 
   await q(`
     INSERT INTO study_groups (name, description, objective, max_members, modality, location, schedule_pref, discipline_id, creator_id)
     VALUES
-    ('Next.js na prática', 'Grupo para estudar React/Next.js seguindo as receitas da disciplina.', 'Dominar App Router e Server Actions', 8, 'ONLINE', 'https://meet.google.com/studymatch', 'Segundas 19h', 1, 2),
-    ('SQL sem mistério', 'Encontros para praticar modelagem e SQL.', 'Melhorar consultas e modelagem', 6, 'PRESENCIAL', 'Biblioteca Central - Sala 2', 'Quartas 14h', 2, 2);
+    ('Next.js na prÃ¡tica', 'Grupo para estudar React/Next.js seguindo as receitas da disciplina.', 'Dominar App Router e Server Actions', 8, 'ONLINE', 'https://meet.google.com/studymatch', 'Segundas 19h', 1, 2),
+    ('SQL sem mistÃ©rio', 'Encontros para praticar modelagem e SQL.', 'Melhorar consultas e modelagem', 6, 'PRESENCIAL', 'Biblioteca Central - Sala 2', 'Quartas 14h', 2, 2);
   `);
 
   await q(`INSERT INTO group_members (group_id, user_id) VALUES (1, 2), (2, 2);`);
@@ -224,3 +225,4 @@ migrate().catch((e) => {
   console.error("Migration failed:", e.message);
   process.exit(1);
 });
+
